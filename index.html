@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pflanzenbestimmung – Blau & Violette Blüten</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: Arial, Helvetica, sans-serif;
+      background: linear-gradient(to bottom right, #eef2ff, #dfe7ff);
+      color: #2b2b2b;
+    }
+
+    header {
+      background: linear-gradient(135deg, #3949ab, #5c6bc0);
+      color: white;
+      padding: 25px;
+      text-align: center;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: 2.2rem;
+    }
+
+    header p {
+      margin-top: 10px;
+      font-size: 1rem;
+    }
+
+    .container {
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      gap: 20px;
+      padding: 20px;
+    }
+
+    .main, .sidebar {
+      background: white;
+      border-radius: 16px;
+      padding: 20px;
+      box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+    }
+
+    h2 {
+      color: #3949ab;
+      margin-top: 0;
+    }
+
+    .option-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 20px;
+      margin-top: 20px;
+    }
+
+    .card {
+      border: 2px solid #c5cae9;
+      border-radius: 14px;
+      overflow: hidden;
+      background: #fafbff;
+      transition: 0.3s;
+      cursor: pointer;
+    }
+
+    .card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 8px 16px rgba(0,0,0,0.15);
+      border-color: #5c6bc0;
+    }
+
+    .card img {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    .card-content {
+      padding: 15px;
+    }
+
+    .card-content h3 {
+      margin-top: 0;
+      color: #283593;
+    }
+
+    button {
+      background: #5c6bc0;
+      color: white;
+      border: none;
+      border-radius: 10px;
+      padding: 12px 20px;
+      cursor: pointer;
+      font-size: 1rem;
+      transition: 0.3s;
+      margin-top: 20px;
+    }
+
+    button:hover {
+      background: #283593;
+    }
+
+    .path-box {
+      background: #eef2ff;
+      border-left: 5px solid #5c6bc0;
+      padding: 15px;
+      border-radius: 10px;
+    }
+
+    .path-step {
+      margin-bottom: 10px;
+      padding: 10px;
+      background: white;
+      border-radius: 8px;
+      border: 1px solid #c5cae9;
+    }
+
+    .plant-card {
+      margin-top: 20px;
+      border: 2px solid #5c6bc0;
+      border-radius: 16px;
+      overflow: hidden;
+      background: #f5f7ff;
+    }
+
+    .plant-card img {
+      width: 100%;
+      height: auto;
+    }
+
+    .plant-info {
+      padding: 20px;
+    }
+
+    .info-box {
+      background: white;
+      padding: 12px;
+      margin-top: 10px;
+      border-radius: 10px;
+      border: 1px solid #c5cae9;
+    }
+
+    footer {
+      text-align: center;
+      padding: 15px;
+      color: #666;
+      font-size: 0.9rem;
+    }
+
+    @media (max-width: 900px) {
+      .container {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>💜 Pflanzenbestimmung – Blau & Violette Blüten 💜</h1>
+  <p>Interaktive Bestimmungshilfe für den Biologieunterricht</p>
+</header>
+
+<div class="container">
+  <div class="main">
+    <div id="content"></div>
+  </div>
+
+  <div class="sidebar">
+    <h2>🔎 Bestimmungsweg</h2>
+    <div class="path-box" id="pathBox">
+      <p>Hier erscheint der gewählte Bestimmungsweg.</p>
+    </div>
+  </div>
+</div>
+
+<footer>
+  Erstellt für den Biologieunterricht – Blau & violette Blütenpflanzen
+</footer>
+
+<script>
+const path = [];
+
+const plants = {
+  "Bunte Kronwicke": {
+    familie: "Hülsenfrüchtler",
+    fundort: "Wiesen, Böschungen",
+    bluetezeit: "Mai – September",
+    bild: "images/bunte_kronwicke.jpg"
+  },
+  "Zaunwicke": {
+    familie: "Hülsenfrüchtler",
+    fundort: "Waldränder, Hecken",
+    bluetezeit: "Mai – September",
+    bild: "images/zaunwicke.jpg"
+  },
+  "Vogelwicke": {
+    familie: "Hülsenfrüchtler",
+    fundort: "Wiesen, Böschungen",
+    bluetezeit: "Mai – August",
+    bild: "images/vogelwicke.jpg"
+  },
+  "Staudenlupine": {
+    familie: "Hülsenfrüchtler",
+    fundort: "Straßenränder, Wiesen",
+    bluetezeit: "Juni – August",
+    bild: "images/staudenlupine.jpg"
+  },
+  "Gamander-Ehrenpreis": {
+    familie: "Wegerichgewächse",
+    fundort: "Wiesen",
+    bluetezeit: "Mai – August",
+    bild: "images/gamander_ehrenpreis.jpg"
+  },
+  "Duftveilchen": {
+    familie: "Veilchengewächse",
+    fundort: "Wälder, Gärten",
+    bluetezeit: "März – April",
+    bild: "images/duftveilchen.jpg"
+  },
+  "Gemeine Ochsenzunge": {
+    familie: "Raublattgewächse",
+    fundort: "Wegränder, Trockenrasen",
+    bluetezeit: "Mai – Oktober",
+    bild: "images/ochsenzunge.jpg"
+  },
+  "Futter-Beinwell": {
+    familie: "Raublattgewächse",
+    fundort: "Feuchte Wiesen",
+    bluetezeit: "Mai – August",
+    bild: "images/futter_beinwell.jpg"
+  },
+  "Gewöhnlicher Natternkopf": {
+    familie: "Raublattgewächse",
+    fundort: "Trockenrasen",
+    bluetezeit: "Juni – September",
+    bild: "images/natternkopf.jpg"
+  },
+  "Rundblättrige Glockenblume": {
+    familie: "Glockenblumengewächse",
+    fundort: "Wiesen",
+    bluetezeit: "Juni – September",
+    bild: "images/rundblaettrige_glockenblume.jpg"
+  },
+  "Pfirsichblättrige Glockenblume": {
+    familie: "Glockenblumengewächse",
+    fundort: "Waldränder",
+    bluetezeit: "Juni – August",
+    bild: "images/pfirsichblaettrige_glockenblume.jpg"
+  },
+  "Rapunzel-Glockenblume": {
+    familie: "Glockenblumengewächse",
+    fundort: "Magerwiesen",
+    bluetezeit: "Juni – August",
+    bild: "images/rapunzel_glockenblume.jpg"
+  },
+  "Nesselblättrige Glockenblume": {
+    familie: "Glockenblumengewächse",
+    fundort: "Wälder",
+    bluetezeit: "Juni – September",
+    bild: "images/nesselblaettrige_glockenblume.jpg"
+  },
+  "Ruprechtskraut": {
+    familie: "Storchschnabelgewächse",
+    fundort: "Waldränder",
+    bluetezeit: "Mai – Oktober",
+    bild: "images/ruprechtskraut.jpg"
+  },
+  "Purpur-Storchschnabel": {
+    familie: "Storchschnabelgewächse",
+    fundort: "Wiesen, Hecken",
+    bluetezeit: "Mai – September",
+    bild: "images/purpur_storchschnabel.jpg"
+  },
+  "Wald-Storchschnabel": {
+    familie: "Storchschnabelgewächse",
+    fundort: "Wälder",
+    bluetezeit: "Juni – August",
+    bild: "images/wald_storchschnabel.jpg"
+  },
+  "Pyrenäen-Storchschnabel": {
+    familie: "Storchschnabelgewächse",
+    fundort: "Wegränder",
+    bluetezeit: "Mai – September",
+    bild: "images/pyrenaeen_storchschnabel.jpg"
+  },
+  "Wiesen-Storchschnabel": {
+    familie: "Storchschnabelgewächse",
+    fundort: "Feuchtwiesen",
+    bluetezeit: "Mai – September",
+    bild: "images/wiesen_storchschnabel.jpg"
+  },
+  "Kronblume": {
+    familie: "Korbblütler",
+    fundort: "Wiesen",
+    bluetezeit: "Juli – September",
+    bild: "images/kronblume.jpg"
+  },
+  "Kriechender Günsel": {
+    familie: "Lippenblütler",
+    fundort: "Wiesen",
+    bluetezeit: "April – Juni",
+    bild: "images/guensel.jpg"
+  },
+  "Kleine Braunelle": {
+    familie: "Lippenblütler",
+    fundort: "Wiesen",
+    bluetezeit: "Juni – Oktober",
+    bild: "images/braunelle.jpg"
+  },
+  "Wiesensalbei": {
+    familie: "Lippenblütler",
+    fundort: "Trockenwiesen",
+    bluetezeit: "Mai – Juli",
+    bild: "images/wiesensalbei.jpg"
+  },
+  "Bastard-Luzerne": {
+    familie: "Hülsenfrüchtler",
+    fundort: "Wiesen",
+    bluetezeit: "Juni – September",
+    bild: "images/luzerne.jpg"
+  },
+  "Acker-Witwenblume": {
+    familie: "Geißblattgewächse",
+    fundort: "Magerwiesen",
+    bluetezeit: "Juni – September",
+    bild: "images/acker_witwenblume.jpg"
+  },
+  "Schwarze Teufelskralle": {
+    familie: "Wegerichgewächse",
+    fundort: "Feuchtwiesen",
+    bluetezeit: "Juni – September",
+    bild: "images/teufelskralle.jpg"
+  }
+};
+
+function updatePath(text) {
+  path.push(text);
+  document.getElementById('pathBox').innerHTML = path.map(step => `<div class="path-step">${step}</div>`).join('');
+}
+
+function resetPath() {
+  path.length = 0;
+  updatePath('Start der Bestimmung');
+}
+
+function showStart() {
+  resetPath();
+
+  document.getElementById('content').innerHTML = `
+    <h2>1. Welche Blütenform hat die Pflanze?</h2>
+
+    <div class="option-grid">
+      <div class="card" onclick="showEinzelbluete()">
+        <img src="images/einzelbluete.jpg" alt="Einzelblüte">
+        <div class="card-content">
+          <h3>Einzelblüte</h3>
+          <p>Einzelne, gut erkennbare Blüten.</p>
+        </div>
+      </div>
+
+      <div class="card" onclick="showLippenbluete()">
+        <img src="images/lippenbluete.jpg" alt="Lippenblüte">
+        <div class="card-content">
+          <h3>Lippenblüte</h3>
+          <p>Blüten mit Ober- und Unterlippe.</p>
+        </div>
+      </div>
+
+      <div class="card" onclick="showZusammengesetzt()">
+        <img src="images/zusammengesetzte_bluete.jpg" alt="Zusammengesetzte Blüte">
+        <div class="card-content">
+          <h3>Zusammengesetzte Blüte</h3>
+          <p>Viele kleine Einzelblüten bilden gemeinsam einen Blütenstand.</p>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function showEinzelbluete() {
+  updatePath('Blütenform: Einzelblüte');
+
+  document.getElementById('content').innerHTML = `
+    <h2>2. Wie viele Kronblätter hat die Blüte?</h2>
+
+    <div class="option-grid">
+
+      <div class="card" onclick="showPlants('Vier unsymmetrische Kronblätter', ['Bunte Kronwicke', 'Zaunwicke', 'Vogelwicke', 'Staudenlupine'])">
+        <img src="images/vier_unsymmetrisch.jpg" alt="Vier unsymmetrische Kronblätter">
+        <div class="card-content">
+          <h3>Vier unsymmetrische Kronblätter</h3>
+        </div>
+      </div>
+
+      <div class="card" onclick="showPlants('Vier symmetrische Kronblätter', ['Gamander-Ehrenpreis'])">
+        <img src="images/vier_symmetrisch.jpg" alt="Vier symmetrische Kronblätter">
+        <div class="card-content">
+          <h3>Vier symmetrische Kronblätter</h3>
+        </div>
+      </div>
+
+      <div class="card" onclick="showPlants('Fünf Kronblätter', ['Duftveilchen', 'Gemeine Ochsenzunge', 'Futter-Beinwell', 'Gewöhnlicher Natternkopf', 'Rundblättrige Glockenblume', 'Pfirsichblättrige Glockenblume', 'Rapunzel-Glockenblume', 'Nesselblättrige Glockenblume', 'Ruprechtskraut', 'Purpur-Storchschnabel', 'Wald-Storchschnabel', 'Pyrenäen-Storchschnabel', 'Wiesen-Storchschnabel'])">
+        <img src="images/fuenf_kronblaetter.jpg" alt="Fünf Kronblätter">
+        <div class="card-content">
+          <h3>Fünf Kronblätter</h3>
+        </div>
+      </div>
+
+      <div class="card" onclick="showPlants('Viele Kronblätter', ['Kronblume'])">
+        <img src="images/viele_kronblaetter.jpg" alt="Viele Kronblätter">
+        <div class="card-content">
+          <h3>Viele Kronblätter</h3>
+        </div>
+      </div>
+
+    </div>
+
+    <button onclick="showStart()">⬅ Zurück</button>
+  `;
+}
+
+function showLippenbluete() {
+  updatePath('Blütenform: Lippenblüte');
+
+  showPlants('Lippenblüten', [
+    'Kriechender Günsel',
+    'Kleine Braunelle',
+    'Wiesensalbei'
+  ]);
+}
+
+function showZusammengesetzt() {
+  updatePath('Blütenform: Zusammengesetzte Blüte');
+
+  document.getElementById('content').innerHTML = `
+    <h2>2. Welche Form hat der Blütenstand?</h2>
+
+    <div class="option-grid">
+
+      <div class="card" onclick="showPlants('Blüten mit Köpfchen', ['Bastard-Luzerne', 'Acker-Witwenblume'])">
+        <img src="images/koepfchen.jpg" alt="Köpfchen">
+        <div class="card-content">
+          <h3>Blüten mit Köpfchen</h3>
+        </div>
+      </div>
+
+      <div class="card" onclick="showPlants('Ähren / Scheinähren', ['Schwarze Teufelskralle'])">
+        <img src="images/aehren.jpg" alt="Ähren">
+        <div class="card-content">
+          <h3>Ähren / Scheinähren</h3>
+        </div>
+      </div>
+
+    </div>
+
+    <button onclick="showStart()">⬅ Zurück</button>
+  `;
+}
+
+function showPlants(category, plantList) {
+  updatePath(category);
+
+  let html = `<h2>Passende Pflanzenarten</h2><div class="option-grid">`;
+
+  plantList.forEach(plant => {
+    html += `
+      <div class="card" onclick="showPlantCard('${plant}')">
+        <img src="${plants[plant].bild}" alt="${plant}">
+        <div class="card-content">
+          <h3>${plant}</h3>
+          <p>Klicke für eine Pflanzenkarte.</p>
+        </div>
+      </div>
+    `;
+  });
+
+  html += `</div><button onclick="showStart()">🔄 Neue Bestimmung</button>`;
+
+  document.getElementById('content').innerHTML = html;
+}
+
+function showPlantCard(plant) {
+  updatePath('Pflanze bestimmt: ' + plant);
+
+  const p = plants[plant];
+
+  document.getElementById('content').innerHTML = `
+    <div class="plant-card">
+      <img src="${p.bild}" alt="${plant}">
+
+      <div class="plant-info">
+        <h2>${plant}</h2>
+
+        <div class="info-box">
+          <strong>Familie:</strong><br>
+          ${p.familie}
+        </div>
+
+        <div class="info-box">
+          <strong>Typischer Fundort:</strong><br>
+          ${p.fundort}
+        </div>
+
+        <div class="info-box">
+          <strong>Blütezeit:</strong><br>
+          ${p.bluetezeit}
+        </div>
+
+        <button onclick="showStart()">🔄 Neue Pflanze bestimmen</button>
+      </div>
+    </div>
+  `;
+}
+
+showStart();
+</script>
+
+</body>
+</html>
